@@ -19,9 +19,9 @@
 			"key": "title",
 			"type": "text",
 			"rect": [
-				12,
-				8,
-				140,
+				16,
+				10,
+				136,
 				24
 			],
 			"alignment": "left",
@@ -36,8 +36,8 @@
 			"key": "icon",
 			"type": "pixmap",
 			"rect": [
-				164,
-				6,
+				156,
+				8,
 				28,
 				28
 			],
@@ -47,10 +47,10 @@
 			"key": "value",
 			"type": "text",
 			"rect": [
-				12,
-				36,
-				90,
-				30
+				16,
+				40,
+				108,
+				32
 			],
 			"alignment": "left",
 			"font": {
@@ -63,8 +63,8 @@
 			"key": "badge",
 			"type": "text",
 			"rect": [
-				102,
-				40,
+				94,
+				45,
 				90,
 				22
 			],
@@ -82,9 +82,9 @@
 			"key": "indicator",
 			"type": "bar",
 			"rect": [
-				12,
-				76,
-				180,
+				16,
+				74,
+				168,
 				12
 			],
 			"value": 0,
@@ -94,9 +94,7 @@
 			},
 			"subtype": 4,
 			"bar_fill_c": "#ffffff",
-			"bar_bg_c": "#3a3a3f",
-			"bar_border_c": "#5a5a60",
-			"border_w": 1,
+			"border_w": 0,
 			"zOrder": 1
 		}
 	]
