@@ -155,3 +155,14 @@ test("device volume and mute parsed from a real export", () => {
 test("feedback before the first poll shows a dash, not 0%", () => {
   assert.equal(dialFeedback({ title: "Sample", status: "closed", volume: null, muted: false, toChatMic: false }).value.value, "\u2014");
 });
+
+test("mute colour: default red, custom colour when set, white when not muted", () => {
+  const base = { title: "Game", status: "routed", volume: 40, toChatMic: false };
+  assert.equal(dialFeedback({ ...base, muted: true }).indicator.bar_fill_c, "#e5534b");
+  const custom = dialFeedback({ ...base, muted: true, muteColor: "#FF00AA" });
+  assert.equal(custom.value.color, "#ff00aa");
+  assert.equal(custom.indicator.bar_fill_c, "#ff00aa");
+  assert.equal(custom.indicator.value, 40, "bar still shows the level it will unmute at");
+  assert.equal(dialFeedback({ ...base, muted: false, muteColor: "#ff00aa" }).value.color, "#ffffff");
+  assert.equal(dialFeedback({ ...base, muted: true, muteColor: "red; bad" }).value.color, "#e5534b", "invalid colour falls back");
+});

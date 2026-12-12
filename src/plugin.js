@@ -1,7 +1,7 @@
 // Stream Deck plugin entry: speaks the Stream Deck plugin protocol over a WebSocket.
 import WebSocket from "ws";
 import { basename } from "node:path";
-import { normalizeDir, findMainProcess, step, launchArgs, keyTitle, keyImage, dialFeedback, goxlrInputFor, clamp, shortDeviceName } from "./core.js";
+import { normalizeDir, findMainProcess, step, launchArgs, keyTitle, keyImage, dialFeedback, muteColour, goxlrInputFor, clamp, shortDeviceName } from "./core.js";
 import * as win from "./win.js";
 import * as goxlr from "./goxlr.js";
 
@@ -28,6 +28,7 @@ export function withDefaults(s = {}) {
     placement: s.placement ?? "",
     volumeStep: clamp(parseInt(s.volumeStep, 10) || 2, 1, 10),
     longTouch: s.longTouch === "none" ? "none" : "chatmic", // older settings said "discord"
+    muteColor: muteColour(s.muteColor),
   };
 }
 
@@ -311,7 +312,7 @@ export class DialController {
     if (!d) return;
     const title = d.cfg.label || (d.cfg.device ? shortDeviceName(d.cfg.device) : "Set device");
     const chatMicAvailable = d.cfg.longTouch === "chatmic" && !!goxlrInputFor(d.cfg.device);
-    this.deps.send({ event: "setFeedback", context, payload: dialFeedback({ ...d, title, chatMicAvailable }) });
+    this.deps.send({ event: "setFeedback", context, payload: dialFeedback({ ...d, title, chatMicAvailable, muteColor: d.cfg.muteColor }) });
   }
 
   svv(d) {

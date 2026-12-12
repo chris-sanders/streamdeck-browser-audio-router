@@ -219,12 +219,18 @@ export const BADGE = {
   off: { background: "#3a3a3f", color: "#8b8b8b" },
 };
 
-export function dialFeedback({ title, status, volume, muted, toChatMic, chatMicAvailable = true }) {
+/** A "#rrggbb" colour from settings, or the default red. */
+export function muteColour(value) {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value.trim()) ? value.trim().toLowerCase() : MUTED_COLOUR;
+}
+
+export function dialFeedback({ title, status, volume, muted, toChatMic, chatMicAvailable = true, muteColor = MUTED_COLOUR }) {
+  const colour = muted ? muteColour(muteColor) : "#ffffff";
   return {
     title,
     icon: { value: dialIcon(status) },
-    value: { value: volume == null ? "\u2014" : muted ? "Muted" : `${volume}%`, color: muted ? MUTED_COLOUR : "#ffffff" },
-    indicator: { value: volume ?? 0, bar_fill_c: muted ? MUTED_COLOUR : "#ffffff" },
+    value: { value: volume == null ? "\u2014" : muted ? "Muted" : `${volume}%`, color: colour },
+    indicator: { value: volume ?? 0, bar_fill_c: colour },
     badge: chatMicAvailable
       ? { value: "\u2192 Chat Mic", enabled: true, ...(toChatMic ? BADGE.on : BADGE.off) }
       : { value: "", enabled: false },

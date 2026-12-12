@@ -5,7 +5,7 @@ let uuid;
 let action;
 let settings = {};
 let controller = "Keypad";
-const FIELDS = ["label", "mode", "volumeStep", "longTouch", "device", "dataDir", "url", "appWindow", "ifRunning", "restorePosition", "browserPath", "svvPath"];
+const FIELDS = ["label", "mode", "volumeStep", "muteColor", "longTouch", "device", "dataDir", "url", "appWindow", "ifRunning", "restorePosition", "browserPath", "svvPath"];
 
 function $(id) { return document.getElementById(id); }
 
