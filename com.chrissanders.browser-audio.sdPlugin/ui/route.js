@@ -47,7 +47,7 @@ function showModeFields() {
   const dial = controller === "Encoder";
   for (const el of document.querySelectorAll(".dial-only")) el.style.display = dial ? "" : "none";
   for (const el of document.querySelectorAll(".key-only")) el.style.display = dial ? "none" : "";
-  const launch = dial || $("mode").value !== "watch";
+  const launch = dial || $("mode").value === "launch";
   for (const el of document.querySelectorAll(".launch-only")) el.style.display = launch ? "" : "none";
 }
 

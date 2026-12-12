@@ -7,6 +7,7 @@ import * as goxlr from "./goxlr.js";
 
 export const ACTION = "com.chrissanders.browser-audio.route";
 export const DIAL_ACTION = "com.chrissanders.browser-audio.dial";
+const CLOSE_WAIT_MS = 8000;
 const POLL_MS = 2500;
 export const LONG_PRESS_MS = 500; // hold a key this long to toggle Chat Mic
 export const GRACE_MS = 120000; // after a press, wait this long for the browser to start
@@ -16,7 +17,7 @@ const DEFAULT_BROWSER = "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Applic
 export function withDefaults(s = {}) {
   return {
     label: s.label ?? "",
-    mode: s.mode === "watch" ? "watch" : "launch",
+    mode: s.mode === "watch" || s.mode === "close" ? s.mode : "launch",
     browserPath: s.browserPath || DEFAULT_BROWSER,
     dataDir: s.dataDir ?? "",
     url: s.url ?? "",
@@ -56,6 +57,29 @@ export class Router {
     this.downAt = new Map(); // key context -> when it was pressed down
     this.chatMic = new Map(); // key context -> true/false (sent to Chat Mic), for keys with long press set
     this.busy = false;
+    // Saved window positions by data folder, shared by every action that uses that folder,
+    // so a copy inside a multi-action restores the position saved on the key or dial.
+    this.placements = new Map();
+  }
+
+  /** Remember an action's saved position for its data folder. Returns true if it changed. */
+  rememberPlacement(cfg) {
+    const dir = normalizeDir(cfg.dataDir);
+    if (!dir || !cfg.placement || this.placements.get(dir) === cfg.placement) return false;
+    this.placements.set(dir, cfg.placement);
+    this.deps.onPlacements?.(Object.fromEntries(this.placements));
+    return true;
+  }
+
+  /** Load positions kept in the plugin's global settings; positions on actions take priority. */
+  loadPlacements(saved = {}) {
+    for (const [dir, placement] of Object.entries(saved)) {
+      if (typeof placement === "string" && placement && !this.placements.has(dir)) this.placements.set(dir, placement);
+    }
+  }
+
+  placementFor(cfg) {
+    return cfg.placement || this.placements.get(normalizeDir(cfg.dataDir)) || "";
   }
 
   watchFor(cfg) {
@@ -72,6 +96,7 @@ export class Router {
 
   appear(context, settings) {
     const cfg = withDefaults(settings);
+    this.rememberPlacement(cfg);
     // A key may have been re-pointed at another folder: forget it everywhere first.
     this.disappear(context);
     const w = this.watchFor(cfg);
@@ -159,6 +184,7 @@ export class Router {
 
   async press(context, settings) {
     const cfg = withDefaults(settings);
+    if (cfg.mode === "close") return this.close(context, cfg);
     if (!cfg.dataDir || !cfg.device) {
       this.deps.log("press without data folder or device", context);
       return this.deps.send({ event: "showAlert", context });
@@ -178,9 +204,44 @@ export class Router {
         this.deps.launch(cfg.browserPath, launchArgs(cfg));
         this.deps.log("launched", cfg.browserPath, cfg.dataDir);
       }
-      if (cfg.restorePosition && cfg.placement) this.restoreWindow(cfg); // runs in the background
+      const placement = this.placementFor(cfg);
+      if (cfg.restorePosition && placement) this.restoreWindow({ ...cfg, placement }); // runs in the background
     }
     this.deps.send({ event: "showOk", context });
+    await this.poll();
+  }
+
+  /**
+   * Close the browser instance that uses this data folder: ask its windows to close (so the
+   * session is saved as on a normal exit), and force it only if it is still running after a wait.
+   */
+  async close(context, cfg) {
+    if (!cfg.dataDir) {
+      this.deps.log("close without data folder", context);
+      return this.deps.send({ event: "showAlert", context });
+    }
+    const exe = basename(cfg.browserPath);
+    try {
+      const main = findMainProcess(await this.deps.listProcesses(exe), cfg.dataDir);
+      if (main) {
+        await this.deps.closeProcess(main.ProcessId, false);
+        const deadline = this.deps.now() + CLOSE_WAIT_MS;
+        let still = main;
+        while (still && this.deps.now() < deadline) {
+          await this.deps.sleep(500);
+          still = findMainProcess(await this.deps.listProcesses(exe), cfg.dataDir);
+        }
+        if (still) {
+          this.deps.log("browser did not close, forcing", cfg.dataDir);
+          await this.deps.closeProcess(still.ProcessId, true);
+        }
+        this.deps.log("closed", cfg.dataDir);
+      }
+      this.deps.send({ event: "showOk", context });
+    } catch (e) {
+      this.deps.log("close failed", cfg.dataDir, e.message);
+      this.deps.send({ event: "showAlert", context });
+    }
     await this.poll();
   }
 
@@ -390,7 +451,9 @@ export function start(argv = process.argv) {
     setAppDevice: win.setAppDevice,
     findSvv: win.findSoundVolumeView,
     launch: win.launch,
+    closeProcess: win.closeProcess,
     windowScript: win.windowScript,
+    onPlacements: (placements) => send({ event: "setGlobalSettings", context: uuid, payload: { placements } }),
     routedToChatMic: goxlr.routedToChatMic,
     toggleChatMicRoute: goxlr.toggleChatMicRoute,
     log: win.log,
@@ -408,6 +471,7 @@ export function start(argv = process.argv) {
 
   ws.on("open", () => {
     send({ event: registerEvent, uuid });
+    send({ event: "getGlobalSettings", context: uuid });
     win.log("registered", uuid);
   });
   ws.on("message", async (raw) => {
@@ -415,6 +479,9 @@ export function start(argv = process.argv) {
     try { m = JSON.parse(raw); } catch { return; }
     const settings = m.payload?.settings ?? {};
     switch (m.event) {
+      case "didReceiveGlobalSettings":
+        router.loadPlacements(m.payload?.settings?.placements);
+        break;
       case "willAppear":
       case "didReceiveSettings":
         if (m.action === ACTION) router.appear(m.context, settings);

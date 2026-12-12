@@ -77,6 +77,18 @@ export function launch(browserPath, args) {
   child.unref();
 }
 
+/** Close a process and its children: politely (like closing its windows), or by force. */
+export async function closeProcess(pid, force = false) {
+  const args = ["/PID", String(pid), "/T"];
+  if (force) args.push("/F");
+  try {
+    await run("taskkill.exe", args, 15000);
+  } catch (e) {
+    // taskkill exits non-zero when some child had already gone; only log it.
+    log("taskkill", args.join(" "), e.message);
+  }
+}
+
 /** Folder of the installed plugin (bin/plugin.js lives one level down). */
 function pluginDir() {
   return join(dirname(fileURLToPath(import.meta.url)), "..");

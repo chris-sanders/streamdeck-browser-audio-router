@@ -13,7 +13,14 @@ Routing works with any Windows playback device. With a GoXLR, it puts each brows
 | Press | Launch the browser instance, or place its window if it's already open |
 | Hold ½ second | Toggle this channel to the GoXLR **Chat Mic** (optional) |
 
-The key shows the channel name, a browser icon coloured by status, and a **→ Chat Mic** pill when the hold action is enabled. It also works as a step inside a multi-action, where it always acts as a short press. Use **Only route sound** mode to route a browser that another action launches.
+The key shows the channel name, a browser icon coloured by status, and a **→ Chat Mic** pill when the hold action is enabled. It also works as a step inside a multi-action, where it always acts as a short press.
+
+**On press** modes:
+- **Launch browser, route its sound** (default)
+- **Only route sound**: route a browser that another action launches
+- **Close this browser**: close the instance that uses this data folder, the way closing its windows would (so it restores its tabs next time), and force it only if it is still running after 8 seconds. Useful in a Multi Action Switch to end a session.
+
+A saved window position is shared by every action that uses the same data folder, so a copy of the action inside a multi-action restores the position saved on the key or dial.
 
 ### Browser Channel Dial (Stream Deck +)
 
