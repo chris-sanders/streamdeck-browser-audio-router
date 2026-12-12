@@ -267,6 +267,7 @@ export class Router {
     const forceAfter = clamp(parseInt(settings.forceAfter, 10) || 0, 0, 120);
     try {
       let procs = await this.deps.listProcesses(exe);
+      this.deps.log("close app", exe, `${procs.length} process(es) running`);
       if (procs.length) {
         try {
           this.deps.log("close app", exe, await this.deps.windowScript("Close", procs.map((p) => p.ProcessId)));
@@ -544,6 +545,7 @@ export function start(argv = process.argv) {
         if (m.action === ACTION) router.keyDown(m.context, settings);
         break;
       case "keyUp":
+        if (m.action !== ACTION) win.log("keyUp", m.action, JSON.stringify(settings));
         if (m.action === CLOSE_APP_ACTION) await router.closeApp(m.context, settings);
         if (m.action === ACTION) await router.keyUp(m.context, settings);
         break;
