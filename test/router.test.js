@@ -262,3 +262,40 @@ test("close: nothing to do when that browser isn't open, and no device is needed
   assert.ok(h.sent.some((m) => m.event === "showOk"));
   assert.ok(!h.sent.some((m) => m.event === "showAlert"));
 });
+
+test("close app: closes every copy's windows, never forces unless asked", async () => {
+  const h = harness([
+    { ProcessId: 500, ParentProcessId: 1, CommandLine: "obs64.exe" },
+    { ProcessId: 501, ParentProcessId: 500, CommandLine: "obs-browser-page.exe" },
+  ]);
+  const calls = [];
+  h.router.deps.windowScript = async (mode, pids) => { calls.push({ mode, pids }); return "asked 1 window(s) to close"; };
+  h.router.deps.closeProcess = async (...a) => calls.push({ force: a });
+  let asked;
+  h.router.deps.listProcesses = async (exe) => { asked = exe; return h.procs; };
+  await h.router.closeApp("k", { exe: "obs64" });
+  assert.equal(asked, "obs64.exe", ".exe is added");
+  assert.deepEqual(calls, [{ mode: "Close", pids: [500, 501] }], "no force by default");
+  assert.ok(h.sent.some((m) => m.event === "showOk"));
+});
+
+test("close app: with force set, forces only the top of a tree that is still running", async () => {
+  const h = harness([
+    { ProcessId: 500, ParentProcessId: 1, CommandLine: "obs64.exe" },
+    { ProcessId: 501, ParentProcessId: 500, CommandLine: "child" },
+  ]);
+  const forced = [];
+  let t = 0;
+  h.router.deps.now = () => t;
+  h.router.deps.sleep = async (ms) => { t += ms; };
+  h.router.deps.windowScript = async () => "";
+  h.router.deps.closeProcess = async (pid, force) => forced.push({ pid, force });
+  await h.router.closeApp("k", { exe: "obs64.exe", forceAfter: "10" });
+  assert.deepEqual(forced, [{ pid: 500, force: true }]);
+});
+
+test("close app: no app name is an alert", async () => {
+  const h = harness();
+  await h.router.closeApp("k", {});
+  assert.ok(h.sent.some((m) => m.event === "showAlert"));
+});

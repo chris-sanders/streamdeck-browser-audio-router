@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "Browser Audio Router",
-	"Version": "0.3.1.0",
+	"Version": "0.3.2.0",
 	"Author": "Chris Sanders",
 	"Description": "Launch a browser instance and send its sound to a chosen audio device, kept routed even when Windows forgets.",
 	"UUID": "com.chrissanders.browser-audio",
@@ -62,6 +62,23 @@
 			"States": [
 				{
 					"Image": "imgs/key"
+				}
+			]
+		},
+		{
+			"UUID": "com.chrissanders.browser-audio.closeapp",
+			"Name": "Close App",
+			"Icon": "imgs/action",
+			"Tooltip": "Close an app the way clicking X does, e.g. OBS at the end of a session.",
+			"PropertyInspectorPath": "ui/closeapp.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/key",
+					"TitleAlignment": "bottom",
+					"FontSize": 10
 				}
 			]
 		}

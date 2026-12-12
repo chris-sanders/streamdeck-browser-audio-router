@@ -7,6 +7,7 @@ import * as goxlr from "./goxlr.js";
 
 export const ACTION = "com.chrissanders.browser-audio.route";
 export const DIAL_ACTION = "com.chrissanders.browser-audio.dial";
+export const CLOSE_APP_ACTION = "com.chrissanders.browser-audio.closeapp";
 const CLOSE_WAIT_MS = 15000;
 const POLL_MS = 2500;
 export const LONG_PRESS_MS = 500; // hold a key this long to toggle Chat Mic
@@ -249,6 +250,48 @@ export class Router {
       this.deps.send({ event: "showAlert", context });
     }
     await this.poll();
+  }
+
+  /**
+   * Close every running copy of an app (e.g. obs64.exe) the way clicking X does. Forced only if
+   * forceAfter seconds is set and it is still running then: some apps (OBS) warn on next launch
+   * after a forced close, so the default is never to force.
+   */
+  async closeApp(context, settings = {}) {
+    let exe = basename(String(settings.exe ?? "").trim().replace(/^"|"$/g, ""));
+    if (!exe) {
+      this.deps.log("close app without an app name", context);
+      return this.deps.send({ event: "showAlert", context });
+    }
+    if (!/\.exe$/i.test(exe)) exe += ".exe";
+    const forceAfter = clamp(parseInt(settings.forceAfter, 10) || 0, 0, 120);
+    try {
+      let procs = await this.deps.listProcesses(exe);
+      if (procs.length) {
+        try {
+          this.deps.log("close app", exe, await this.deps.windowScript("Close", procs.map((p) => p.ProcessId)));
+        } catch (e) {
+          this.deps.log("close app windows failed", exe, e.message);
+        }
+        if (forceAfter) {
+          const deadline = this.deps.now() + forceAfter * 1000;
+          while (procs.length && this.deps.now() < deadline) {
+            await this.deps.sleep(500);
+            procs = await this.deps.listProcesses(exe);
+          }
+          // Force only the top of each process tree; /T takes the children with it.
+          const ids = new Set(procs.map((p) => p.ProcessId));
+          for (const p of procs.filter((p) => !ids.has(p.ParentProcessId))) {
+            this.deps.log("app did not close, forcing", exe, p.ProcessId);
+            await this.deps.closeProcess(p.ProcessId, true);
+          }
+        }
+      }
+      this.deps.send({ event: "showOk", context });
+    } catch (e) {
+      this.deps.log("close app failed", exe, e.message);
+      this.deps.send({ event: "showAlert", context });
+    }
   }
 
   /** Wait for the instance's window, then put it where it was saved. */
@@ -501,6 +544,7 @@ export function start(argv = process.argv) {
         if (m.action === ACTION) router.keyDown(m.context, settings);
         break;
       case "keyUp":
+        if (m.action === CLOSE_APP_ACTION) await router.closeApp(m.context, settings);
         if (m.action === ACTION) await router.keyUp(m.context, settings);
         break;
       case "dialRotate":

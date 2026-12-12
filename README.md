@@ -22,6 +22,10 @@ The key shows the channel name, a browser icon coloured by status, and a **→ C
 
 A saved window position is shared by every action that uses the same data folder, so a copy of the action inside a multi-action restores the position saved on the key or dial.
 
+### Close App (key)
+
+Closes every window of an app, such as `obs64.exe`, the same way clicking X does, so the app exits normally. Useful as the last step of an end-of-session multi-action. Optionally force it if it is still running after 10 or 30 seconds. Off by default, because some apps, OBS among them, warn on the next launch after a forced close.
+
 ### Browser Channel Dial (Stream Deck +)
 
 | Input | Does |
