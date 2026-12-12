@@ -3,6 +3,7 @@
 
   -Mode Save    -ProcessIds "1,2,3"                       -> prints placement JSON
   -Mode Restore -ProcessIds "1,2,3" -Placement <base64 json> -> waits for the window, then places it
+  -Mode Close   -ProcessIds "1,2,3"                       -> asks every window to close, like clicking X
 
   Both arguments are plain text so they survive being passed with -File.
 
@@ -13,7 +14,7 @@
   real pixels on every monitor.
 #>
 param(
-  [Parameter(Mandatory)][ValidateSet('Save', 'Restore')] [string] $Mode,
+  [Parameter(Mandatory)][ValidateSet('Save', 'Restore', 'Close')] [string] $Mode,
   [Parameter(Mandatory)] [string] $ProcessIds,
   [string] $Placement = '',
   [int] $TimeoutSec = 30
@@ -54,6 +55,7 @@ public static class Win {
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFOEX mi);
   [DllImport("user32.dll")] public static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc cb, IntPtr l);
   [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
 
   public static void DpiAware() { try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch { } }
 
@@ -114,6 +116,15 @@ if ($Mode -eq 'Save') {
     h         = $r.Bottom - $r.Top
     maximized = ($wp.showCmd -eq 3)
   } | ConvertTo-Json -Compress
+  exit 0
+}
+
+if ($Mode -eq 'Close') {
+  # WM_CLOSE to each browser window: the same as clicking its X, so the browser exits normally
+  # and saves its session. Posted to all windows at once.
+  $wins = [Win]::WindowsOf($pids)
+  foreach ($h in $wins) { [void][Win]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) }
+  Write-Output "asked $($wins.Count) window(s) to close"
   exit 0
 }
 

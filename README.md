@@ -18,7 +18,7 @@ The key shows the channel name, a browser icon coloured by status, and a **→ C
 **On press** modes:
 - **Launch browser, route its sound** (default)
 - **Only route sound**: route a browser that another action launches
-- **Close this browser**: close the instance that uses this data folder, the way closing its windows would (so it restores its tabs next time), and force it only if it is still running after 8 seconds. Useful in a Multi Action Switch to end a session.
+- **Close this browser**: close the instance that uses this data folder, the way closing its windows would (so it restores its tabs next time), and force it only if it is still running after 15 seconds. Useful in a Multi Action Switch to end a session.
 
 A saved window position is shared by every action that uses the same data folder, so a copy of the action inside a multi-action restores the position saved on the key or dial.
 

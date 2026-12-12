@@ -235,9 +235,10 @@ test("close: asks the browser to close, and forces it only if it is still runnin
   let t = 0;
   h.router.deps.now = () => t;
   h.router.deps.sleep = async (ms) => { t += ms; };
-  h.router.deps.closeProcess = async (pid, force) => { closes.push({ pid, force }); if (!force) h.procs = []; };
+  h.router.deps.windowScript = async (mode, pids) => { closes.push({ mode, pids }); h.procs = []; return "asked 1 window(s) to close"; };
+  h.router.deps.closeProcess = async (pid, force) => closes.push({ pid, force });
   await h.router.press("d20", { mode: "close", dataDir: "C:\\Temp\\BrowserGame" });
-  assert.deepEqual(closes, [{ pid: 200, force: false }], "a polite close was enough");
+  assert.deepEqual(closes, [{ mode: "Close", pids: [200] }], "closing the windows was enough, nothing forced");
   assert.ok(h.sent.some((m) => m.event === "showOk"));
 
   const stubborn = harness([{ ProcessId: 300, ParentProcessId: 1, CommandLine: `"${BRAVE}" --user-data-dir="C:\\Temp\\BrowserGame"` }]);
@@ -245,15 +246,17 @@ test("close: asks the browser to close, and forces it only if it is still runnin
   let t2 = 0;
   stubborn.router.deps.now = () => t2;
   stubborn.router.deps.sleep = async (ms) => { t2 += ms; };
+  stubborn.router.deps.windowScript = async (mode, pids) => { closes2.push({ mode, pids }); return "asked 1 window(s) to close"; };
   stubborn.router.deps.closeProcess = async (pid, force) => { closes2.push({ pid, force }); if (force) stubborn.procs = []; };
   await stubborn.router.press("d20", { mode: "close", dataDir: "C:\\Temp\\BrowserGame" });
-  assert.deepEqual(closes2, [{ pid: 300, force: false }, { pid: 300, force: true }]);
+  assert.deepEqual(closes2, [{ mode: "Close", pids: [300] }, { pid: 300, force: true }]);
 });
 
 test("close: nothing to do when that browser isn't open, and no device is needed", async () => {
   const h = harness();
   const closes = [];
   h.router.deps.closeProcess = async (...a) => closes.push(a);
+  h.router.deps.windowScript = async (...a) => { closes.push(a); return ""; };
   await h.router.press("d20", { mode: "close", dataDir: "C:\\Temp\\BrowserGame" });
   assert.equal(closes.length, 0);
   assert.ok(h.sent.some((m) => m.event === "showOk"));

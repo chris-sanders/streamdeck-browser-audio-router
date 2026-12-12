@@ -1,6 +1,6 @@
 {
   "name": "streamdeck-browser-audio-router",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Stream Deck plugin: launch a browser instance, pin its sound to an audio device, restore its window, with optional GoXLR Chat Mic routing.",
   "scripts": {
     "build": "esbuild src/plugin.js --bundle --platform=node --target=node20 --format=esm --outfile=com.chrissanders.browser-audio.sdPlugin/bin/plugin.js \"--banner:js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",

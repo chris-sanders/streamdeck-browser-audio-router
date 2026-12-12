@@ -7,7 +7,7 @@ import * as goxlr from "./goxlr.js";
 
 export const ACTION = "com.chrissanders.browser-audio.route";
 export const DIAL_ACTION = "com.chrissanders.browser-audio.dial";
-const CLOSE_WAIT_MS = 8000;
+const CLOSE_WAIT_MS = 15000;
 const POLL_MS = 2500;
 export const LONG_PRESS_MS = 500; // hold a key this long to toggle Chat Mic
 export const GRACE_MS = 120000; // after a press, wait this long for the browser to start
@@ -212,8 +212,9 @@ export class Router {
   }
 
   /**
-   * Close the browser instance that uses this data folder: ask its windows to close (so the
-   * session is saved as on a normal exit), and force it only if it is still running after a wait.
+   * Close the browser instance that uses this data folder: ask its windows to close, as clicking
+   * X does (so it exits normally and saves its session), and force it only if it is still running
+   * after a wait, e.g. when the browser is showing a "close all tabs?" prompt.
    */
   async close(context, cfg) {
     if (!cfg.dataDir) {
@@ -224,7 +225,12 @@ export class Router {
     try {
       const main = findMainProcess(await this.deps.listProcesses(exe), cfg.dataDir);
       if (main) {
-        await this.deps.closeProcess(main.ProcessId, false);
+        try {
+          const procs = await this.deps.listProcesses(exe);
+          this.deps.log("close", cfg.dataDir, await this.deps.windowScript("Close", instancePids(procs, main)));
+        } catch (e) {
+          this.deps.log("close windows failed", cfg.dataDir, e.message); // still forced below if it stays open
+        }
         const deadline = this.deps.now() + CLOSE_WAIT_MS;
         let still = main;
         while (still && this.deps.now() < deadline) {
