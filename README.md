@@ -77,6 +77,7 @@ Versions follow [semantic versioning](https://semver.org) with no `v` prefix. To
 
 1. Set the version in `package.json` (for example `0.3.0`) and in the plugin manifest (`0.3.0.0`, since Stream Deck uses four parts).
 2. Commit, then tag and push: `git tag 0.3.0 && git push origin 0.3.0`
+   (or create a release named `0.3.0` on GitHub with a new tag `0.3.0`; the workflow attaches the plugin to it)
 
 The tag triggers a GitHub Actions workflow. It runs the tests, checks that both versions match the tag, packs the plugin, and publishes a GitHub release with the `.streamDeckPlugin` file attached.
 
