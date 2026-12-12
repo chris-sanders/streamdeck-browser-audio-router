@@ -75,8 +75,8 @@ npm run pack    # bundle and package into dist/
 
 Versions follow [semantic versioning](https://semver.org) with no `v` prefix. To release:
 
-1. Set the version in `package.json` (for example `0.2.0`) and in the plugin manifest (`0.2.0.0`, since Stream Deck uses four parts).
-2. Commit, then tag and push: `git tag 0.2.0 && git push origin 0.2.0`
+1. Set the version in `package.json` (for example `0.3.0`) and in the plugin manifest (`0.3.0.0`, since Stream Deck uses four parts).
+2. Commit, then tag and push: `git tag 0.3.0 && git push origin 0.3.0`
 
 The tag triggers a GitHub Actions workflow. It runs the tests, checks that both versions match the tag, packs the plugin, and publishes a GitHub release with the `.streamDeckPlugin` file attached.
 
