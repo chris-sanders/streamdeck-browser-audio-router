@@ -1,0 +1,103 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+	"id": "com.chrissanders.browser-audio.dial-layout",
+	"controller": "Encoder",
+	"items": [
+		{
+			"key": "bg",
+			"type": "pixmap",
+			"rect": [
+				0,
+				0,
+				200,
+				100
+			],
+			"background": "#000000",
+			"zOrder": 0
+		},
+		{
+			"key": "title",
+			"type": "text",
+			"rect": [
+				12,
+				8,
+				140,
+				24
+			],
+			"alignment": "left",
+			"font": {
+				"size": 16,
+				"weight": 600
+			},
+			"text-overflow": "ellipsis",
+			"zOrder": 1
+		},
+		{
+			"key": "icon",
+			"type": "pixmap",
+			"rect": [
+				164,
+				6,
+				28,
+				28
+			],
+			"zOrder": 1
+		},
+		{
+			"key": "value",
+			"type": "text",
+			"rect": [
+				12,
+				36,
+				90,
+				30
+			],
+			"alignment": "left",
+			"font": {
+				"size": 24,
+				"weight": 600
+			},
+			"zOrder": 1
+		},
+		{
+			"key": "badge",
+			"type": "text",
+			"rect": [
+				102,
+				40,
+				90,
+				22
+			],
+			"alignment": "center",
+			"font": {
+				"size": 13,
+				"weight": 600
+			},
+			"background": "#3a3a3f",
+			"enabled": false,
+			"zOrder": 2,
+			"color": "#8b8b8b"
+		},
+		{
+			"key": "indicator",
+			"type": "bar",
+			"rect": [
+				12,
+				76,
+				180,
+				12
+			],
+			"value": 0,
+			"range": {
+				"min": 0,
+				"max": 100
+			},
+			"subtype": 4,
+			"bar_fill_c": "#ffffff",
+			"bar_bg_c": "#3a3a3f",
+			"bar_border_c": "#5a5a60",
+			"border_w": 1,
+			"zOrder": 1
+		}
+	]
+}

@@ -1,0 +1,4 @@
+node_modules/
+dist/
+com.chrissanders.browser-audio.sdPlugin/bin/plugin.js
+*.log

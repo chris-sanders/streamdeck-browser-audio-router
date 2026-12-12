@@ -1,0 +1,10 @@
+Name,Type,Direction,Device Name,Device State,Muted,Volume Percent,Command-Line Friendly ID
+Broadcast Stream Mix,Device,Capture,TC-HELICON GoXLR Mini,Active,No,100.0%,TC-HELICON GoXLR Mini\Device\Broadcast Stream Mix\Capture
+Chat,Device,Render,TC-HELICON GoXLR Mini,Active,No,100.0%,TC-HELICON GoXLR Mini\Device\Chat\Render
+Chat Mic,Device,Capture,TC-HELICON GoXLR Mini,Active,No,83.9%,TC-HELICON GoXLR Mini\Device\Chat Mic\Capture
+Game,Device,Render,TC-HELICON GoXLR Mini,Active,No,100.0%,TC-HELICON GoXLR Mini\Device\Game\Render
+Music,Device,Render,TC-HELICON GoXLR Mini,Active,No,100.0%,TC-HELICON GoXLR Mini\Device\Music\Render
+Realtek Digital Output,Device,Render,Realtek(R) Audio,Active,No,100.0%,Realtek(R) Audio\Device\Realtek Digital Output\Render
+Sample,Device,Render,TC-HELICON GoXLR Mini,Active,No,60.0%,TC-HELICON GoXLR Mini\Device\Sample\Render
+System,Device,Render,TC-HELICON GoXLR Mini,Active,No,100.0%,TC-HELICON GoXLR Mini\Device\System\Render
+VOD,Device,Capture,TC-HELICON GoXLR Mini,Active,No,100.0%,TC-HELICON GoXLR Mini\Device\VOD\Capture

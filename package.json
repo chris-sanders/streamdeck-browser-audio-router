@@ -1,0 +1,25 @@
+{
+  "name": "streamdeck-browser-audio-router",
+  "version": "0.1.0",
+  "description": "Stream Deck plugin: launch a browser instance, pin its sound to an audio device, restore its window, with optional GoXLR Chat Mic routing.",
+  "scripts": {
+    "build": "esbuild src/plugin.js --bundle --platform=node --target=node20 --format=esm --outfile=com.chrissanders.browser-audio.sdPlugin/bin/plugin.js \"--banner:js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
+    "test": "node --test test/*.test.js",
+    "validate": "streamdeck validate com.chrissanders.browser-audio.sdPlugin",
+    "pack": "npm run build && streamdeck pack com.chrissanders.browser-audio.sdPlugin --output dist --force"
+  },
+  "author": "Chris Sanders",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.7",
+    "esbuild": "^0.28.2"
+  },
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chris-sanders/streamdeck-browser-audio-router.git"
+  }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Browser to Audio Device</title>
+<style>
+  body { font-family: "Segoe UI", sans-serif; font-size: 9pt; color: #d8d8d8; background: #2d2d2d; margin: 0; padding: 8px 12px; }
+  .row { display: flex; align-items: center; margin: 6px 0; }
+  .row label { width: 92px; flex: none; color: #969696; }
+  .row input[type=text], .row select { flex: 1; min-width: 0; background: #3d3d3d; color: #d8d8d8; border: 0; border-radius: 3px; padding: 4px 6px; font-size: 9pt; }
+  .row input[type=checkbox] { margin-left: 0; }
+  .hint { color: #969696; font-size: 8pt; margin: 2px 0 8px 92px; }
+  .warn { background: #5a3a1a; color: #ffd9a8; border-radius: 3px; padding: 6px 8px; margin: 8px 0; display: none; }
+  button { background: #3d3d3d; color: #d8d8d8; border: 0; border-radius: 3px; padding: 4px 10px; font-size: 9pt; }
+  .launch-only { }
+</style>
+</head>
+<body>
+  <div class="warn" id="svv-warn">SoundVolumeView not found. In Terminal run:<br><code>winget install --id NirSoft.SoundVolumeView --exact</code><br>then press Refresh.</div>
+
+  <div class="row"><label for="label">Label</label><input type="text" id="label" placeholder="Game" /></div>
+  <div class="row key-only"><label for="mode">On press</label>
+    <select id="mode">
+      <option value="launch">Launch browser, route its sound</option>
+      <option value="watch">Only route sound (don't launch)</option>
+    </select>
+  </div>
+  <div class="row dial-only"><label for="volumeStep">Volume step</label>
+    <select id="volumeStep"><option value="1">1%</option><option value="2" selected>2%</option><option value="5">5%</option><option value="10">10%</option></select>
+  </div>
+  <div class="row"><label for="longTouch">Hold / long touch</label>
+    <select id="longTouch">
+      <option value="chatmic">Send this channel to Chat Mic (GoXLR)</option>
+      <option value="none">Nothing</option>
+    </select>
+  </div>
+  <div class="hint dial-only">Turn: volume. Press: mute. Tap the screen: launch or place the browser.</div>
+  <div class="row"><label for="device">Sound to</label><select id="device"><option value="">Loading devices…</option></select></div>
+  <div class="row"><label></label><button id="refresh">Refresh devices</button></div>
+
+  <div class="row"><label for="dataDir">Data folder</label><input type="text" id="dataDir" placeholder="C:\Temp\BrowserGame" /></div>
+  <div class="hint">Each folder is its own browser instance, so its sound can go to its own device.</div>
+
+  <div class="launch-only">
+    <div class="row"><label for="url">Open URL</label><input type="text" id="url" placeholder="https://…" /></div>
+    <div class="row"><label for="appWindow">App window</label><input type="checkbox" id="appWindow" /><span>No tabs or address bar</span></div>
+    <div class="row"><label for="ifRunning">If running</label>
+      <select id="ifRunning">
+        <option value="nothing">Don't open another window</option>
+        <option value="window">Open another window</option>
+      </select>
+    </div>
+    <div class="row"><label for="restorePosition">Window</label><input type="checkbox" id="restorePosition" /><span>Put it back where I saved it</span></div>
+    <div class="row"><label></label><button id="savePos">Save current position</button></div>
+    <div class="hint" id="posStatus">Open the browser, place its window, then press Save.</div>
+    <div class="row"><label for="browserPath">Browser</label><input type="text" id="browserPath" placeholder="C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe" /></div>
+  </div>
+  <div class="row"><label for="svvPath">SoundVolumeView</label><input type="text" id="svvPath" placeholder="Found automatically" /></div>
+
+  <script src="route.js"></script>
+</body>
+</html>

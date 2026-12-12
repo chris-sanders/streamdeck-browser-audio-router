@@ -1,0 +1,69 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "Browser Audio Router",
+	"Version": "0.1.0.0",
+	"Author": "Chris Sanders",
+	"Description": "Launch a browser instance and send its sound to a chosen audio device, kept routed even when Windows forgets.",
+	"UUID": "com.chrissanders.browser-audio",
+	"Icon": "imgs/plugin",
+	"Category": "Browser Audio Router",
+	"CategoryIcon": "imgs/category",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 2,
+	"Nodejs": {
+		"Version": "20",
+		"Debug": "enabled"
+	},
+	"Software": {
+		"MinimumVersion": "6.5"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Actions": [
+		{
+			"UUID": "com.chrissanders.browser-audio.route",
+			"Name": "Browser to Audio Device",
+			"Icon": "imgs/action",
+			"Tooltip": "Press: launch or place the browser. Hold: send to Chat Mic.",
+			"PropertyInspectorPath": "ui/route.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/key",
+					"TitleAlignment": "bottom",
+					"FontSize": 10
+				}
+			]
+		},
+		{
+			"UUID": "com.chrissanders.browser-audio.dial",
+			"Name": "Browser Channel Dial",
+			"Icon": "imgs/action",
+			"Tooltip": "Turn: device volume. Press: mute. Tap screen: launch or place the browser. Long touch: send to Chat Mic.",
+			"PropertyInspectorPath": "ui/route.html",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/dial.json",
+				"TriggerDescription": {
+					"Rotate": "Volume",
+					"Push": "Mute",
+					"Touch": "Launch / place browser",
+					"LongTouch": "Send to Chat Mic"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/key"
+				}
+			]
+		}
+	]
+}
